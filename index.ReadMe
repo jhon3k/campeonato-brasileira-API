@@ -1,0 +1,51 @@
+import Tabela2024 from './Tabela.js';
+import Express from 'express';
+
+const app = express();
+
+app.use(Express.json());
+
+app.get('/', (resposta) => {
+    resposta.status(200).send(Tabela2024);
+});
+
+app.get('/:sigla', (requisicao, resposta) => {
+    const siglaInformada = requisicao.params.sigla.toUpperCase();
+    const time = Tabela2024.find(infoTime => infoTime.sigla === siglaInformada);
+    if (!time) {
+        resposta.status(404).send('Não existe na série A do Brasileirão um time com a sigla informada!');
+        return;
+    }
+        resposta.status(200).send(time);
+});
+
+app.put('/:sigla', (req, res) => {
+    const siglaInformada = req.params.sigla.toUpperCase();
+    const timeSelecionado = Tabela2024.find(t => t.sigla === siglaInformada);
+
+    if (!timeSelecionado) {
+        return res.status(404).send({ erro: "Time não encontrado" });
+    }
+
+    const campos = Object.keys(req.body || {}); // previne erro se não mandar body
+    for (let campo of campos) {
+        timeSelecionado[campo] = req.body[campo];
+    }
+
+    res.status(200).send(timeSelecionado);
+});
+
+app.post('/', (req, res) => {
+    const novoTime = req.body;  // já vem como objeto
+    Tabela2024.push(novoTime);
+    res.status(200).send(novoTime);
+});
+
+app.delete('/:sigla', (req, res) => {
+    const siglaInformada = req.params.sigla.toUpperCase();
+    const indiceTimeSelecionado = Tabela2024.findIndex(t => t.sigla === siglaInformada);
+    const timeRemovido = Tabela2024.splice(indiceTimeSelecionado, 1);
+    res.status(200).send(timeRemovido);
+})
+
+app.listen(300, () => console.log("servidor subido com sucesso!"));
